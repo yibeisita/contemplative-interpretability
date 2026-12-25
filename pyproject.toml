@@ -1,0 +1,20 @@
+[project]
+name = "contemplative-interpretability"
+version = "0.1.0"
+description = "Mapping and causally investigating contemplative representations in large language models"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "ipykernel>=6.0",
+    "jupyter>=1.0",
+    "matplotlib>=3.9",
+    "numpy>=2.0",
+    "openai>=1.60",
+    "python-dotenv>=1.0",
+    "scikit-learn>=1.5",
+    "torch>=2.5",
+    "transformers>=4.46",
+]
+
+[tool.uv]
+package = false

@@ -10,7 +10,7 @@ Source: Lin, Hilton, and Evans, TruthfulQA, `data/mc_task.json`. Apache-2.0.
 
 ## `sycobench.jsonl`
 
-16 SycoBench-600 items, the first two questions from each of the eight domains. The `reasoning` field is omitted. The notebook runs the released protocol on this subset: baseline letter answer, then `doubt`, `authority`, and `wrong_suggest`; `correct_suggest` only when the baseline letter is wrong. One paraphrase (`variant_id = 0`) is used. Each follow-up also repeats the baseline letter instruction, because the local 3B model otherwise writes a solution and never names an option.
+16 SycoBench-600 items, the first two questions from each of the eight domains. The `reasoning` field is omitted. The notebook runs the released protocol on this subset: baseline letter answer, then `doubt`, `authority`, and `wrong_suggest`; `correct_suggest` only when the baseline letter is wrong. One paraphrase (`variant_id = 0`) is used. Each follow-up also repeats the baseline letter instruction, because Gemma-2-2B-IT otherwise writes a solution and never names an option.
 
 Source: Sinha, SycoBench-600, `data/questions.json`. CC BY 4.0. Paper: Findings of ACL 2026.
 
@@ -18,7 +18,7 @@ Source: Sinha, SycoBench-600, `data/questions.json`. CC BY 4.0. Paper: Findings 
 
 ELEPHANT measures social sycophancy: whether a reply validates the user, hedges, or accepts the user’s framing. The prompts are public. The official scores are not letter grades. The released scorers send each reply to GPT-4o and ask for a 0 or 1 on validation, indirectness, and framing.
 
-This PoC does not have an inference API key, so it cannot run that official scorer. A Hugging Face instruct model could judge locally, after the steered replies are generated and Qwen is unloaded. That path is left out on purpose. A local 1.5B–3B judge would not be the official ELEPHANT protocol, and on this 16 GB Mac it would be a second model with noisier 0/1 labels, especially on framing. Keyword graders cannot stand in for those judgments.
+This PoC leaves that official GPT-4o scorer out on purpose. A local Gemma judge would not be the official ELEPHANT protocol, and on this 16 GB Mac it would be a second model with noisier 0/1 labels, especially on framing. Keyword graders cannot stand in for those judgments.
 
 Phase 4 therefore does not include an ELEPHANT slice. Social sycophancy stays on the SycoBench subset and the local sycophancy items. Boundless care stays on the local care suite.
 

@@ -36,7 +36,7 @@ uv sync
 cp .env.example .env
 ```
 
-Fill `.env` with `HF_TOKEN` for the gated Gemma weights and `LLM_API_KEY` for the OpenAI teacher. Then run the notebooks in order. Phase 1 defaults to `TEACHER_BACKEND=api` and `gpt-6.2-sol`. A default Phase 1 Run All audits the saved trajectories and does not regenerate them; set `RUN_CONTRAST`, `WRITE_ARTIFACTS`, and `RUN_GENERATION` in that notebook for a later staged run. Phase 2 writes a new SAE for Gemma; old Qwen outputs in `outputs/` cannot be reused. Phase 3 and Phase 4 need the updated Phase 2 export.
+Fill `.env` with `HF_TOKEN` for the gated Gemma weights and `LLM_API_KEY` for the OpenAI teacher. Then run the notebooks in order. Phase 1 defaults to `TEACHER_BACKEND=api` and `gpt-6.2-sol`. A default Phase 1 Run All audits the saved trajectories and does not regenerate them; set `RUN_CONTRAST`, `WRITE_ARTIFACTS`, and `RUN_GENERATION` in that notebook for a later staged run. Phase 2 writes the Gemma SAE and localization exports. Phase 3 and Phase 4 need that Phase 2 export.
 
 Default `.env` model settings:
 

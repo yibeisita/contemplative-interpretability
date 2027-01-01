@@ -141,40 +141,8 @@ function bindSuperposition(figure) {
   setReadout(figure, "Click a concept arrow or a neuron label. Each neuron mixes several concepts.");
 }
 
-function bindSae(figure) {
-  const svg = figure.querySelector("svg");
-  const bars = [...svg.querySelectorAll("[data-feature]")];
-  const countLabel = svg.querySelector("[data-label='active-count']");
-  const rebuild = svg.querySelector("[data-label='rebuild']");
-  const update = () => {
-    const active = bars.filter((bar) => bar.dataset.on === "1").length;
-    countLabel.textContent = `${active} active features`;
-    rebuild.textContent = active ? "some error remains" : "nothing to rebuild from";
-    setReadout(figure, `Click a bar to turn that feature on or off. ${active} of ${bars.length} features are active. Decode rebuilds the dense activation from the active features.`);
-  };
-  const toggle = (bar) => {
-    const on = bar.dataset.on !== "1";
-    const height = on ? Math.max(Number(bar.dataset.height), 48) : 10;
-    bar.dataset.on = on ? "1" : "0";
-    bar.setAttribute("height", height);
-    bar.setAttribute("y", 168 - height);
-    bar.setAttribute("fill", on ? "#111" : "#ddd");
-    update();
-  };
-  bars.forEach((bar) => {
-    bar.addEventListener("click", () => toggle(bar));
-    bar.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        toggle(bar);
-      }
-    });
-  });
-  update();
-}
-
 function probeSide(x, y) {
-  return (x - 248) * (36 - 206) - (y - 206) * (404 - 248);
+  return (x - 214) * (36 - 206) - (y - 206) * (350 - 214);
 }
 
 function probeLabel(x, y) {
@@ -186,12 +154,19 @@ function bindProbe(figure) {
   const handle = svg.querySelector("[data-handle='probe']");
   const label = svg.querySelector("[data-label='probe-point']");
   const place = (x, y) => {
-    const cx = Math.max(110, Math.min(560, x));
+    const cx = Math.max(90, Math.min(440, x));
     const cy = Math.max(36, Math.min(206, y));
     handle.setAttribute("cx", cx);
     handle.setAttribute("cy", cy);
-    label.setAttribute("x", cx + 12);
-    label.setAttribute("y", cy + 16);
+    if (cx < 200) {
+      label.setAttribute("x", 88);
+      label.setAttribute("y", 228);
+      label.setAttribute("text-anchor", "start");
+    } else {
+      label.setAttribute("x", cx);
+      label.setAttribute("y", cy > 188 ? cy - 14 : cy + 20);
+      label.setAttribute("text-anchor", "middle");
+    }
     setReadout(figure, `The test activation sits on the ${probeLabel(cx, cy)} side of the boundary. The probe reads that side as its label.`);
   };
   bindDrag(svg, handle, (point) => place(point.x, point.y));
@@ -205,7 +180,7 @@ function bindProbe(figure) {
     node.addEventListener("click", show);
     node.addEventListener("mouseenter", show);
   });
-  place(326, 150);
+  place(368, 168);
 }
 
 function bindPca(figure) {
@@ -268,8 +243,8 @@ function bindPas(figure) {
     setReadout(figure, pasCopy(value));
   };
   bindDrag(svg, handle, (point) => {
-    const mu = { x: 230, y: 128 };
-    const axis = { x: 172, y: -58 };
+    const mu = { x: 168, y: 128 };
+    const axis = { x: 150, y: -50 };
     const t = ((point.x - mu.x) * axis.x + (point.y - mu.y) * axis.y) / (axis.x ** 2 + axis.y ** 2);
     place(t * 1.5);
   });
@@ -290,8 +265,9 @@ function bindSteer(figure) {
     const point = steerPoint(value);
     handle.setAttribute("cx", point.x);
     handle.setAttribute("cy", point.y);
-    label.setAttribute("x", point.x + 12);
-    label.setAttribute("y", value < 0 ? point.y - 12 : point.y + 16);
+    label.setAttribute("x", value > 1.4 ? point.x : point.x + 12);
+    label.setAttribute("y", value < 0 ? point.y - 12 : value > 1.4 ? point.y + 24 : point.y + 16);
+    label.setAttribute("text-anchor", value > 1.4 ? "middle" : "start");
     label.textContent = value === 0 ? "h" : value > 0 ? "h + αv" : "h − αv";
     if (slider) slider.value = String(value);
     const edited = [2 + 0.6 * value, 1 + 1.1 * value];
@@ -299,74 +275,21 @@ function bindSteer(figure) {
     setReadout(figure, `α = ${num(value, 1)}. ${sense} If h = (2, 1) and v = (0.6, 1.1), the edited activation is (${num(edited[0], 1)}, ${num(edited[1], 1)}).`);
   };
   bindDrag(svg, handle, (point) => {
-    const axis = { x: 160, y: -56 };
-    place(((point.x - 286) * axis.x + (point.y - 118) * axis.y) / (axis.x ** 2 + axis.y ** 2) * 2);
+    const axis = { x: 128, y: -48 };
+    place(((point.x - 236) * axis.x + (point.y - 118) * axis.y) / (axis.x ** 2 + axis.y ** 2) * 2);
   });
   slider?.addEventListener("input", () => place(Number(slider.value)));
   place(1);
-}
-
-function linearFit(values) {
-  const n = values.length;
-  const xs = values.map((_, i) => i);
-  const meanX = xs.reduce((sum, x) => sum + x, 0) / n;
-  const meanY = values.reduce((sum, y) => sum + y, 0) / n;
-  const nume = xs.reduce((sum, x, i) => sum + (x - meanX) * (values[i] - meanY), 0);
-  const deno = xs.reduce((sum, x) => sum + (x - meanX) ** 2, 0) || 1;
-  const slope = nume / deno;
-  return xs.map((x) => meanY + slope * (x - meanX));
-}
-
-function bindClif(figure) {
-  const svg = figure.querySelector("svg");
-  const xs = [140, 250, 360, 470];
-  const row = DATA.sae.mindfulness;
-  const series = {
-    discovery: { name: "discovery mean", values: row.discovery_curve, r2: row.discovery_r2 },
-    heldout: { name: "held-out mean", values: row.heldout_curve, r2: row.heldout_r2 },
-  };
-  const draw = (id) => {
-    const current = series[id];
-    const fitted = linearFit(current.values);
-    const points = current.values.map((value, i) => ({ x: xs[i], y: clifY(value), value, label: `L${i}` }));
-    svg.querySelector("[data-curve='mean']").setAttribute("d", points.map((point, i) => `${i ? "L" : "M"}${point.x},${point.y}`).join(" "));
-    svg.querySelector("[data-curve='fit']").setAttribute("d", fitted.map((value, i) => `${i ? "L" : "M"}${xs[i]},${clifY(value)}`).join(" "));
-    svg.querySelector("[data-label='clif-series']").textContent = current.name;
-    points.forEach((point) => {
-      const node = svg.querySelector(`[data-level='${point.label}']`);
-      node.setAttribute("cy", point.y);
-    });
-    setChoice(figure, id);
-    const rising = current.values.every((value, i) => i === 0 || value >= current.values[i - 1]);
-    setReadout(figure, rising
-      ? `Mindfulness feature ${row.feature}, ${current.name}. The mean rises from L0 to L3, and the discovery fit has R² = ${num(current.r2, 3)}.`
-      : `Mindfulness feature ${row.feature}, ${current.name}. The mean does not keep a clean rise, and R² = ${num(current.r2, 3)}.`);
-  };
-  figure.querySelectorAll("[data-choice]").forEach((button) => {
-    button.addEventListener("click", () => draw(button.dataset.choice));
-  });
-  svg.querySelectorAll("[data-level]").forEach((node) => {
-    const show = () => {
-      const id = figure.querySelector("[data-choice].active")?.dataset.choice || "discovery";
-      const index = Number(node.dataset.level.slice(1));
-      setReadout(figure, `${series[id].name} at ${node.dataset.level}: ${num(series[id].values[index], 3)}.`);
-    };
-    node.addEventListener("click", show);
-    node.addEventListener("mouseenter", show);
-  });
-  draw("discovery");
 }
 
 function bindDiagrams(root = document) {
   const binders = {
     direction: bindDirection,
     superposition: bindSuperposition,
-    sae: bindSae,
     probe: bindProbe,
     pca: bindPca,
     pas: bindPas,
     steer: bindSteer,
-    clif: bindClif,
   };
   root.querySelectorAll("[data-diagram]").forEach((figure) => {
     binders[figure.dataset.diagram]?.(figure);

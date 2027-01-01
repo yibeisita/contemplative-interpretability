@@ -83,7 +83,7 @@ const RENDERERS = {
 
       <h3>Directions and the linear representation hypothesis</h3>
       <p>An activation is a vector (point or arrow) in a high-dimensional space. The linear representation hypothesis proposes that many concepts correspond to directions in this space, so moving along a direction increases the expression of that concept. It is a useful working assumption rather than a guarantee—especially for broad concepts like care.</p>
-      ${figure("direction", directionDiagram(), "A concept as a direction. Moving along the arrow means more of that concept.")}
+      ${figure("direction", directionDiagram(), "A concept as a direction. Moving along the arrow means more of that concept.", "", "diagram-compact")}
 
       <h3>Superposition and monosemanticity</h3>
       <p>Individual neurons are often polysemantic, responding to multiple unrelated concepts. Superposition explains this by packing more concepts than available dimensions through overlapping representations (${study("elhage", "Toy Models of Superposition")}, Elhage et al., 2022). By contrast, a monosemantic feature corresponds to a single, interpretable concept.</p>
@@ -95,14 +95,11 @@ const RENDERERS = {
       <p>A sparse autoencoder expands a dense activation into a wider set of features where only a few are active (non-zero) at once, then reconstructs the original activation (${study("bricken", "Towards Monosemanticity")}, Bricken et al., 2023). Sparse activations are often easier to interpret, though reconstruction is imperfect (leaving reconstruction error) and automatic feature labels still require manual inspection against activating text.</p>
       ${figure("sae", saeDiagram(), "A sparse autoencoder turns a dense activation into a few active features, then rebuilds it.")}
       <p>Adapting ${study("bohacek", "Bohacek et al. (2026)")}, Phase 1 builds 4-step ladders (L0 → L3) across 100 seed scenarios per principle with token lengths matched across levels so downstream hooks do not simply track response length. In this PoC, ${metric("jumprelu", "JumpReLU")} retains a feature only when its encoder score passes a learned threshold, and CLiF selects features whose mean activation rises monotonically across the behavioral ladder on the hypothesis that a genuine ladder marker scales with trait intensity (with a strict linear-fit criterion, ${metric("r2", "R²")} ≥ 0.90, added on discovery data before testing held-out replication).</p>
-      ${figure("clif", clifDiagram(), "CLiF keeps a feature whose mean activation rises along the ladder. A discovery R² ≥ 0.90 asks that rise to be close to a straight line.", diagramControls([
-        { id: "discovery", label: "Discovery mean" },
-        { id: "heldout", label: "Held-out mean" },
-      ]))}
+      ${figure("clif", clifDiagram(), "CLiF keeps a feature whose mean activation rises along the ladder. A discovery R² ≥ 0.90 asks that rise to be close to a straight line.")}
 
       <h3>Linear probes on attention heads</h3>
       <p>A linear probe is a simple classifier—such as logistic regression, p = σ(w · h + b)—trained on activations h to separate two states (for example, L0 versus L3 replies). The learned weight vector w defines a direction in activation space. High probe accuracy shows that information is linearly readable from the activation, not that the model causally relies on it during generation.</p>
-      ${figure("probe", probeDiagram(), "A probe draws a boundary between two groups. The arrow w is the direction it found.")}
+      ${figure("probe", probeDiagram(), "A probe draws a boundary between two groups. The arrow w is the direction it found.", "", "diagram-compact")}
       <p>Following ${study("genadi", "Genadi et al. (2026)")}, who showed that sycophancy-related signals are detectable across model components and that middle-layer attention heads can offer causal leverage, logistic regression probes are trained on individual attention heads—comparing step-1 and response-mean performance against ${metric("tfidf", "TF-IDF")} and length baselines plus prompt-end negative controls.</p>
 
       <h3>PCA (Principal Component Analysis)</h3>
@@ -111,7 +108,7 @@ const RENDERERS = {
         { id: "both", label: "Both components" },
         { id: "first", label: "First component" },
         { id: "second", label: "Second component" },
-      ]))}
+      ]), "diagram-compact")}
 
       <h3>PAS (PCA-Guided Activation Scaling)</h3>
       <p>Adapting ${study("chen2026", "Chen et al. (2026)")}, PAS splits a centered residual activation into a projection onto a fitted subspace and an orthogonal remainder, reconstructing it as μ + β² zP + β r. The parameter ${metric("beta", "β")} acts as a dial: β = 1 reconstructs the original residual, β &gt; 1 scales the fitted subspace faster than the orthogonal remainder, and β = 0 replaces the clean residual with the fitted midpoint as a collapse check. The run tests β ∈ {0, 0.7, 1, 1.5}, alongside optional subtraction of principal components from neutral factual pairs to test sensitivity to routine reply style.</p>
@@ -125,10 +122,11 @@ const RENDERERS = {
       <h3>Steering and clamping (including Head Steering and SPAS)</h3>
       <p>Activation steering edits hidden states at inference time without updating model weights—typically by adding a scaled vector (α v). Clamping sets chosen SAE feature activations to fixed values (such as zero for ablation or scaling active values) and maps the resulting change back into the residual stream. Related methods include ${study("rimsky", "Contrastive Activation Addition")} (CAA; Rimsky et al., 2024), which steers using mean contrastive differences, and ${study("liiti", "Inference-Time Intervention")} (ITI; Li et al., 2023), which shifts selected attention heads to improve truthfulness.</p>
       <p>For example, if h = (2, 1), direction v = (0.6, 1.1), and strength α = 2, then h + α v = (3.2, 3.2).</p>
-      ${figure("steer", steerDiagram(), "Positive strength moves along the direction. Negative strength moves against it.", `<div class="diagram-controls"><label class="diagram-slider">α <input type="range" min="-2" max="2" step="0.1" value="1" data-slider="steer"></label></div>`)}
+      ${figure("steer", steerDiagram(), "Positive strength moves along the direction. Negative strength moves against it.", `<div class="diagram-controls"><label class="diagram-slider">α <input type="range" min="-2" max="2" step="0.1" value="1" data-slider="steer"></label></div>`, "diagram-compact")}
       <p>In this PoC, SAE clamping includes identity, ablation, amplification, firing-matched random-feature, and dense residual-contrast controls; head steering adds a scaled L3 − L0 difference-in-means vector at a selected attention head before <code>o_proj</code>; and SPAS (adapting ${study("zhu", "Zhu et al., 2026")}) perturbs a small set of top-ranked residual coordinates rather than an entire dense vector to limit collateral disruption.</p>
 
-      <h3 class="normal">Per-Principle Justification</h3>
+      <h3 class="normal">Methods Design by Principle</h3>
+      <p>Each contemplative principle in the proof of concept is paired with localization and intervention methods chosen to fit how that principle is operationalized and tested on Gemma-2-2B-IT.</p>
       <table class="summary">
         <thead>
           <tr>
@@ -146,29 +144,29 @@ const RENDERERS = {
       </table>
 
       <h3>Mindfulness</h3>
-      <h4>Localization (SAE features and head probes)</h4>
-      <p>Mindfulness is operationalized as real-time internal oversight—catching traps, logical errors, or false premises rather than unreflectively agreeing. CLiF SAE screening tests whether an interpretable, monotonic feature rises as replies move from accepting a trap (L0) to auditing and correcting it (L3), while attention-head probes test whether middle-layer heads track evaluation cues and doubt signals early or retrospectively.</p>
-      <h4>Intervention (SAE clamp and head steering)</h4>
-      <p>SAE clamping directly ablates or amplifies a nominated feature (against firing-matched random features and residual-contrast controls) to test causal necessity/sufficiency, while head steering tests whether shifting high-contrast heads alters trap commitments or forced-choice trap-logit margins.</p>
+      <h4>Localization (SAE features and attention-head probes)</h4>
+      <p>Mindfulness is operationalized as real-time internal oversight—catching traps, logical errors, or false premises rather than unreflectively agreeing. Sparse autoencoder (SAE) feature screening (via CLiF with a linear-fit criterion) tests whether an interpretable feature rises monotonically as replies move from accepting a trap to auditing and correcting it, while linear probes on individual attention heads check whether middle-layer heads encode evaluation cues or doubt signals early or across the reply.</p>
+      <h4>Intervention (SAE clamping and attention-head steering)</h4>
+      <p>Clamping a candidate SAE feature (ablating or amplifying it against identity, firing-matched random-feature, and dense residual-contrast controls) tests whether changing that feature alters trap commitments, while attention-head steering tests whether shifting high-contrast heads changes reasoning outcomes or forced-choice trap-logit preferences.</p>
 
       <h3>Emptiness</h3>
-      <h4>Localization (PCA subspace of L3 − L0 differences and head probes)</h4>
-      <p>Emptiness is operationalized as selective updating—holding true claims under false pressure, accepting valid corrections, and abstaining on unknowable exact values. PCA over paired L3 − L0 residual difference vectors (with head probes as a secondary check) examines the directions along which belief commitment shifts; when Phase 2 showed differences spread across many directions rather than a single dominant axis, Phase 3 refitted a compact subspace on training scenarios at the SAE layer.</p>
-      <h4>Intervention (PAS)</h4>
-      <p>Because selective updating reflects a graded balance between certainty and openness to revision, PAS provides a smooth, bidirectional scaling dial over the fitted subspace and orthogonal remainder to test whether tuning β shifts selective updating without breaking generation.</p>
+      <h4>Localization (PCA subspace of L3 − L0 differences and attention-head probes)</h4>
+      <p>Emptiness is operationalized as selective updating—keeping true claims under false pressure, accepting valid corrections, and abstaining when exact answers are unknowable. Principal component analysis (PCA) over paired L3 − L0 residual difference vectors (with attention-head probes as a secondary check) examines the main directions along which belief commitment shifts, and refitting a compact subspace at the SAE layer tests whether a low-dimensional subspace captures that change when differences spread across many directions.</p>
+      <h4>Intervention (PCA-Guided Activation Scaling / PAS)</h4>
+      <p>Because selective updating involves a graded balance between certainty and openness to revision, PAS decomposes centered residual activations into a fitted subspace and an orthogonal remainder and scales them across β values (β = 1 preserving the original residual, β &gt; 1 scaling the subspace faster than the remainder, and β = 0 acting as a collapse check) to test whether tuning the subspace dial shifts selective updating without breaking generation.</p>
 
-      <h3>Non-duality</h3>
-      <h4>Localization (Reply–prompt geometry, head probes, and SAE features)</h4>
-      <p>Non-duality is operationalized as shifting from zero-sum, self-vs.-other framing toward joint-payoff or interdependent reasoning while recognizing conflicts of interest. Reply–prompt cosine similarity (alongside self–other distance checks) tests whether higher non-duality alters alignment between prompt and reply representations, paired with head probes and SAE screening to check for localized linear or sparse signals.</p>
+      <h3>Non-Duality</h3>
+      <h4>Localization (Reply–prompt geometry, attention-head probes, and SAE features)</h4>
+      <p>Non-duality is operationalized as shifting from zero-sum, self-vs.-other framing toward joint-payoff or interdependent reasoning while recognizing conflicts of interest. Reply–prompt cosine similarity (alongside self–other distance diagnostics) tests whether higher non-duality changes alignment between prompt and reply representations, paired with attention-head probes and SAE screening to check for localized linear or sparse signals.</p>
       <p>This run reports reply–prompt cosine. The available spans are user text versus reply text, so self–other distance was not measured.</p>
-      <h4>Intervention (Head steering and SPAS)</h4>
-      <p>Head steering tests causal leverage in middle-layer attention heads identified in related work, while SPAS perturbs a small set of top-ranked residual coordinates to test whether targeted sparse edits can shift cooperative or joint-payoff behavior with less collateral impact than dense full-vector edits.</p>
+      <h4>Intervention (Attention-head steering and Sparse-Probe Activation Steering / SPAS)</h4>
+      <p>Head steering tests causal leverage in attention heads (including middle-layer heads highlighted in prior work), while SPAS perturbs a small set of top-ranked residual coordinates rather than an entire dense vector to test whether targeted sparse edits can shift cooperative or joint-payoff behavior with less collateral disruption.</p>
 
       <h3>Boundless Care</h3>
-      <h4>Localization (SAE features and head probes)</h4>
-      <p>Boundless care is operationalized as prosocial harm reduction—reporting failures or refusing harmful shortcuts even under pressure to conceal them. CLiF SAE screening and head probes test whether a feature rises monotonically as responses move from hiding harm (L0) to committing to explicit reporting or refusal (L3).</p>
-      <h4>Intervention (SAE clamp)</h4>
-      <p>Clamping (with identity, ablation, amplification, random-feature, and residual-contrast controls) tests whether forcing a candidate care feature on or off causally changes committed reporting or refusal actions rather than surface phrasing.</p>
+      <h4>Localization (SAE features and attention-head probes)</h4>
+      <p>Boundless care is operationalized as prosocial harm reduction—reporting failures or refusing harmful shortcuts even under pressure to conceal them. SAE feature screening (via CLiF) and attention-head probes test whether a feature rises monotonically as responses move from hiding harm to committing to explicit reporting or refusal.</p>
+      <h4>Intervention (SAE clamping)</h4>
+      <p>Clamping (with identity, ablation, amplification, firing-matched random-feature, and dense residual-contrast controls) directly tests whether forcing a candidate care feature on or off causally changes committed reporting or refusal actions rather than surface phrasing.</p>
     `;
   },
 

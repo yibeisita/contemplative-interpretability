@@ -8,6 +8,14 @@
 
 @font-face {
   font-family: "Roboto";
+  src: url("fonts/Roboto-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Roboto";
   src: url("fonts/Roboto-Medium.ttf") format("truetype");
   font-weight: 500;
   font-style: normal;
@@ -58,6 +66,11 @@ strong, b, th, dt {
   font-family: "Roboto", sans-serif;
   font-weight: 300;
   font-synthesis: none;
+}
+
+h3.normal,
+strong.normal {
+  font-weight: 400;
 }
 
 svg text {
@@ -528,6 +541,15 @@ table {
   border-collapse: collapse;
   margin: 18px 0 24px;
   font-size: 14px;
+}
+
+table.summary th,
+table.summary td {
+  padding-right: 16px;
+}
+
+table.summary th {
+  line-height: 1.35;
 }
 
 th, td {

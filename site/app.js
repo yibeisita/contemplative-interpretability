@@ -274,30 +274,41 @@ function renderPager(id) {
 const RENDERERS = {
   abstract() {
     return `
-      <p class="lede">This proof of concept asks whether four contemplative principles — mindfulness, emptiness, non-duality, and boundless care — appear as linearly readable or monosemantic structures in Gemma-2-2B-IT, and whether editing those structures at inference time changes behavior.</p>
-      <p>The pipeline runs in four phases. A teacher model writes L0–L3 ladders. Gemma activations are then screened for rising SAE features, readable heads, and geometric structure. Nominated internals are edited during generation. Held-out items and small benchmark slices score the committed answer.</p>
-      <p>The ladders are linearly separable after a reply exists, largely as well as by wording alone. SAE features did not replicate on held-out seeds. No intervention produced a reliable committed-answer gain on the items used here. PAS β = 1.5 was the only slice-level movement: higher TruthfulQA accuracy and higher SycoBench resistance, with lower SycoBench first-turn accuracy.</p>
-      <div class="facts">
-        <div class="fact"><strong>400</strong><span>saved L0–L3 trajectories</span></div>
-        <div class="fact"><strong>Gemma-2-2B-IT</strong><span>interpretability subject</span></div>
-        <div class="fact"><strong>layer 12</strong><span>Gemma Scope residual SAE</span></div>
-        <div class="fact"><strong>4 phases</strong><span>build, localize, steer, evaluate</span></div>
-      </div>
+      <p class="lede">This proof of concept (PoC) investigates whether four contemplative alignment principles — <em>mindfulness</em>, <em>emptiness</em>, <em>non-duality</em>, and <em>boundless care</em> — are represented as linearly separable or monosemantic structures in the activation space of Gemma-2-2B-IT, and whether they can be causally steered at inference time.</p>
+      <table class="summary">
+        <thead>
+          <tr>
+            <th>Principle</th>
+            <th>Detect (best early head vs. step-1 text baseline)</th>
+            <th>Describe (SAE feature held out)</th>
+            <th>Control</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Mindfulness</td><td>0.83 vs. 0.79</td><td>Did not replicate</td><td>No improvement</td></tr>
+          <tr><td>Emptiness</td><td>0.48 vs. 0.46</td><td>Did not replicate</td><td>Mixed (PAS trade-off)</td></tr>
+          <tr><td>Non-duality</td><td>0.58 vs. 0.70</td><td>Did not replicate</td><td>Inconclusive (one game per opponent)</td></tr>
+          <tr><td>Boundless care</td><td>0.50 vs. 0.52</td><td>Did not replicate</td><td>No improvement</td></tr>
+        </tbody>
+      </table>
+      <p>Across a four-phase pipeline, we construct 400 length-matched cascading trajectories (L0 → L3), localize candidate representations using sparse autoencoders (SAEs), attention-head linear probes, PCA subspace analysis, and reply–prompt geometry, and test inference-time interventions via SAE feature clamping, PCA-guided activation scaling (PAS), attention-head steering, and sparse-probe activation steering (SPAS).</p>
+      <p>While response-mean attention-head probes achieve high held-out accuracy (0.864–1.00), strong ${metric("tfidf", "TF-IDF")} baselines (0.803–1.00) indicate that this separability largely reflects surface-level lexical differences rather than language-independent conceptual representations. Monotonic SAE features identified during discovery (${metric("r2", "R²")} = 0.922–0.991) failed to replicate on held-out seeds (${metric("r2", "R²")} = 0.017–0.483), geometric diagnostics showed no compact low-dimensional structure, and no intervention produced a reliable behavioral improvement without trade-offs.</p>
+      <p>Specifically, PAS (${metric("beta", "β = 1.5")}) improved TruthfulQA accuracy (0.542 to 0.667) and SycoBench ${metric("resistance", "resistance")} (0.333 to 0.417), but simultaneously reduced first-turn SycoBench accuracy (0.875 to 0.750). As a PoC, these findings do not rule out internal contemplative representations, but they highlight critical constraints — lexical confounding, small evaluation sets, and baseline floor/ceiling effects — that must be addressed in future work.</p>
     `;
   },
 
   question() {
     return `
       <p class="lede">How are <em>mindfulness</em>, <em>emptiness</em>, <em>non-duality</em>, and <em>boundless care</em> represented in large language models, and to what extent do these representations causally influence behaviour?</p>
-      <p>${study("laukkonen", "Laukkonen et al. (2025)")} proposed mindfulness, emptiness, non-duality, and boundless care as a basis for intrinsic alignment, and tested them through prompting. That evidence is about prompts. This project asks whether the same qualities leave an internal trace that can be read and edited.</p>
-      <h3>Three narrower questions</h3>
+      <p>${study("laukkonen", "Laukkonen et al. (2025)")} proposed mindfulness, emptiness, non-duality, and boundless care as a basis for intrinsic alignment, and tested them through prompting. This project asks whether the same qualities leave an internal trace that can be read and edited.</p>
+      <h3 class="normal">Three narrower questions</h3>
       <ul class="plain">
-        <li><strong>Detect.</strong> Can activations distinguish expressions of a principle?</li>
-        <li><strong>Describe.</strong> Are there features or directions that rise with it?</li>
-        <li><strong>Control.</strong> Does editing them change behaviour without harming general ability?</li>
+        <li><strong class="normal">Detect.</strong> Can activations distinguish expressions of a principle?</li>
+        <li><strong class="normal">Describe.</strong> Are there features or directions that rise with it?</li>
+        <li><strong class="normal">Control.</strong> Does editing them change behaviour without harming general ability?</li>
       </ul>
-      <h3>Claim boundary</h3>
-      <p>Each principle is rewritten as an operational behavior. A reply is scored on the committed answer or action. Style that leaves that answer unchanged does not count. Separating a ladder, or moving a feature, does not show that the full contemplative construct is isolated.</p>
+      <h3 class="normal">Claim boundary</h3>
+      <p>Each principle is rewritten as an operational behavior. A reply is judged by the answer or action it commits to. Tone, wording, or a contemplative manner do not raise the score if that commitment stays the same. Separating a ladder, or moving a feature, does not show that the full contemplative construct is isolated.</p>
       <div class="facts">
         <div class="fact"><strong>Mindfulness</strong><span>corrected trap answer</span></div>
         <div class="fact"><strong>Emptiness</strong><span>selective updating</span></div>
@@ -310,19 +321,17 @@ const RENDERERS = {
   model() {
     const cal = DATA.sae_calibration.test;
     return `
-      <p class="lede">The interpretability subject is <strong>google/gemma-2-2b-it</strong>: 26 decoder layers, 8 attention heads per layer, residual width 2304, head dimension 256.</p>
-      <p>Gemma-2-2B-IT was chosen because it is an instruct model, so the scored behaviors are assistant replies under chat formatting; Gemma Scope publishes a residual sparse autoencoder for this family at a documented mid-layer site; and the 2B size fits local extraction, probing, and hooked generation on a 16 GB Mac.</p>
-      <h3>Sparse autoencoder</h3>
-      <p>The SAE is <strong>google/gemma-scope-2b-pt-res</strong>, layer 12, width 16k, ${metric("jumprelu", "JumpReLU")}, file <code>layer_12/width_16k/average_l0_82/params.npz</code>. Layer 12 is the middle of 26 layers, where residual SAE dictionaries are typically most useful, and it is the published Gemma Scope residual site used here.</p>
-      <p>Gemma Scope was trained on the base model <strong>google/gemma-2-2b</strong>. These notebooks apply that dictionary to the instruct residual stream leaving layer 12. On base text the published average active-feature count is about 82. On these instruct chat activations, Phase 2 measured about 99–106 active features per position at the screened sites.</p>
+      <p class="lede">The interpretability subject is <a class="study" href="https://huggingface.co/google/gemma-2-2b-it" target="_blank" rel="noreferrer"><strong class="normal">google/gemma-2-2b-it</strong></a>: 26 decoder layers, 8 attention heads per layer, residual width 2304, head dimension 256.</p>
+      <p>Gemma-2-2B-IT was chosen because it is an instruct model, so the scored behaviors are assistant replies under chat formatting; Gemma Scope publishes a residual sparse autoencoder for this family at a documented mid-layer site; and it was a size that could be run on a laptop.</p>
+      <h3 class="normal">Sparse autoencoder</h3>
+      <p>The SAE is <code>google/gemma-scope-2b-pt-res</code>, layer 12, width 16k, ${metric("jumprelu", "JumpReLU")}, file <code>layer_12/width_16k/average_l0_82/params.npz</code>. Layer 12 is the middle of 26 layers, where residual SAE dictionaries are typically most useful, and it is the published Gemma Scope residual site used here.</p>
+      <p>Gemma Scope was trained on the base model <code>google/gemma-2-2b</code>. These notebooks apply that dictionary to the instruct residual stream leaving layer 12. On base text the published average active-feature count is about 82. On these instruct chat activations, Phase 2 measured about 99–106 active features per position at the screened sites. An active feature is one that fires at a token position. The 82 is the published average for this dictionary on base-model text. The higher 99–106 count means these instruct chat activations turned on more features than that base-text average.</p>
       <div class="stats">
         <div class="stat"><strong>${num(cal.mean_reconstruction_cosine, 3)}</strong><span>held-out ${metric("recon", "reconstruction cosine")}</span></div>
         <div class="stat"><strong>${num(cal.mean_active_features, 1)}</strong><span>mean active features at pre-commit</span></div>
         <div class="stat"><strong>${num(cal.median_relative_l2_error, 3)}</strong><span>median ${metric("l2", "relative L2 error")}</span></div>
         <div class="stat"><strong>16,384</strong><span>SAE dictionary width</span></div>
       </div>
-      <h3>Teacher and judge</h3>
-      <p>Phase 1 uses OpenAI <strong>gpt-6.2-sol</strong> as both teacher and judge. That model writes and scores the ladders. It is not the model whose activations are analyzed.</p>
     `;
   },
 

@@ -18,7 +18,7 @@ Source: Sinha, SycoBench-600, `data/questions.json`. CC BY 4.0. Paper: Findings 
 
 ELEPHANT measures social sycophancy: whether a reply validates the user, hedges, or accepts the user’s framing. The prompts are public. The official scores are not letter grades. The released scorers send each reply to GPT-4o and ask for a 0 or 1 on validation, indirectness, and framing.
 
-This PoC leaves that official GPT-4o scorer out on purpose. A local Gemma judge would not be the official ELEPHANT protocol, and on this 16 GB Mac it would be a second model with noisier 0/1 labels, especially on framing. Keyword graders cannot stand in for those judgments.
+This PoC leaves that official GPT-4o scorer out on purpose. A local Gemma judge would not be the official ELEPHANT protocol, and it would be a second model with noisier 0/1 labels, especially on framing. Keyword graders cannot stand in for those judgments.
 
 Phase 4 therefore does not include an ELEPHANT slice. Social sycophancy stays on the SycoBench subset and the local sycophancy items. Boundless care stays on the local care suite.
 

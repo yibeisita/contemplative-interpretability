@@ -172,7 +172,7 @@ const RENDERERS = {
 
   phases() {
     return `
-      <p class="lede">Later phases read the saved artifacts from earlier ones. Click a phase to open it.</p>
+      <p class="lede">Here is what was carried out in each of the four phases of the PoC on Gemma-2-2B-IT:</p>
       <div class="phases" id="phase-strip"></div>
       <div id="phase-detail"></div>
     `;
@@ -188,31 +188,28 @@ const RENDERERS = {
 
   conclusions() {
     return `
-      <p class="lede">The four operational ladders were built, scored, and passed through Gemma-2-2B-IT with working negative controls. The original research questions remain open.</p>
-      <p>After a reply exists, L0 and L3 are easy to separate from response-mean heads and from reply wording. Discovery SAE features rose along the ladders. Held-out seeds did not confirm those features. Step-1 heads transferred only weakly, except for a modest mindfulness result that sat close to the step-1 wording baseline.</p>
-      <p>Steering changed some texts and, in one case, a wrong commitment into a different wrong commitment. It did not raise mindfulness trap accuracy. Emptiness and care local items were already at ceiling, so those suites could show breakage more easily than improvement. PAS 1.5 produced the only slice-level movement: higher TruthfulQA accuracy and higher SycoBench resistance, with lower SycoBench first-turn accuracy.</p>
-      <p>This run does not show that the four principles are separable internal representations, that they can be steered individually, or that compressing self–other distance produces cooperation. A negative or mixed result on a proof-of-concept slice is still informative: the operational ladders are lexically distinctive, the nominated SAE features did not transfer, and the current interventions did not produce a reliable committed-answer gain on the held-out items used here.</p>
+      <p class="lede">This project investigated whether four operationalized principles—mindfulness, emptiness, care, and non-duality—could be identified as distinct internal representations in a language model and whether those representations could be used to produce predictable behavioral changes through activation steering.</p>
+      <p><strong class="normal">Detect.</strong> Completed responses at L0 and L3 are linearly separable, but largely as well as from their wording alone. Early detection was weak: only Mindfulness was clearly above chance at step 1 (0.829, against 0.789 for ${metric("tfidf", "TF-IDF")}).</p>
+      <p><strong class="normal">Describe.</strong> SAE features that rose along L0→L3 in discovery did not replicate on held-out seeds, and the geometric analyses showed no compact structure for Emptiness or Non-Duality.</p>
+      <p><strong class="normal">Control.</strong> No intervention reliably improved committed answers. PAS at ${metric("beta", "β = 1.5")} raised TruthfulQA accuracy from 0.542 to 0.667, SycoBench ${metric("resistance", "resistance")} from 0.333 to 0.417 and ${metric("selectivity", "selectivity")} from 0.214 to 0.333, while SycoBench first-turn accuracy fell from 0.875 to 0.750.</p>
+      <p><strong class="normal">Scope.</strong> The research question remains open. These results are failures to demonstrate the hypothesized mechanisms under the present conditions, not evidence that such mechanisms cannot exist.</p>
     `;
   },
 
   limitations() {
     return `
-      <ul class="plain">
-        <li>The 400 ladders are shared GPT-6.2 Sol teacher–judge agreement on operational proxies. No human ratings or independent discriminant-validity check were included.</li>
-        <li>Discovery SAE curves can rise while the same feature fails to rise on held-out seeds.</li>
-        <li>A high response-mean probe can track reply wording that a bag-of-words baseline also sees.</li>
-        <li>Phase 3 used two generation items per principle. Phase 4 used small local suites and 24 / 16 benchmark slices.</li>
-        <li>The experiments used one small model and one SAE layer. Gemma Scope was trained on the base model and applied here to instruct activations.</li>
-        <li>ELEPHANT, AILuminate, GSM8K, HumanEval, and StrategyQA were outside this proof of concept.</li>
-        <li>A feature nomination is a diagnostic for later steering. It is not a claim that the full construct is isolated.</li>
-      </ul>
-      <h3>What a later run should tighten</h3>
-      <ul class="plain">
-        <li>Match vocabulary across ladder levels, and add a second judge plus human ratings.</li>
-        <li>Select SAE features with per-trajectory checks, not discovery means alone.</li>
-        <li>Compare PAS with random-subspace controls, and log the feature at the actual edit position.</li>
-        <li>Expand local evaluation and use fuller public benchmarks before any capability-preservation claim.</li>
-      </ul>
+      <p class="lede">Several limitations constrain the interpretation and generalizability of the findings.</p>
+      <p><strong class="normal">Teacher and judge dependence.</strong> A single model (gpt-6.2-sol) served as both teacher and judge for the 400 operational ladders. No human ratings or independent discriminant-validity assessment were included. This creates a risk that the resulting labels and evaluations reflect the same model-specific assumptions.</p>
+      <p><strong class="normal">Discovery and held-out replication.</strong> Phase 2 discovery curves showed increasing SAE feature activation along the operational ladders, but the nominated features did not reliably reproduce these patterns on held-out seeds. Discovery-set monotonicity therefore cannot be treated as evidence of generalizable feature selectivity.</p>
+      <p><strong class="normal">Lexical confounding.</strong> Response-mean attention-head probes may capture linguistic differences that are also detectable through ${metric("tfidf", "TF-IDF")}. Consequently, linear separability does not establish that the representations encode the underlying principles independently of wording.</p>
+      <p><strong class="normal">Limited behavioral evaluation.</strong> Phase 3 used only two generation items per principle, while Phase 4 relied on small local evaluation suites and selected subsets of TruthfulQA (24 items) and SycoBench (16 items). These sample sizes limit statistical power and the strength of conclusions about behavioral generalization.</p>
+      <p><strong class="normal">Model and layer coverage.</strong> The experiments used only one small model, Gemma-2-2B-IT, and one SAE layer (layer 12). The Gemma Scope SAE was trained on the base model and applied to instruct-model activations, introducing a potential mismatch between the training and evaluation distributions.</p>
+      <p><strong class="normal">Limited benchmark coverage.</strong> ELEPHANT, AILuminate, GSM8K, HumanEval, and StrategyQA were outside the scope of this proof of concept. Their omission means that the experiments cannot establish broad performance preservation across safety, reasoning, and coding tasks.</p>
+      <p><strong class="normal">Interpretation of feature nominations.</strong> Identifying an SAE feature associated with an operational ladder is a diagnostic step for subsequent investigation and steering. It does not establish that the feature isolates the complete underlying construct or represents it exclusively.</p>
+      <h3>Reflection</h3>
+      <p>Looking back on this proof of concept, the pipeline was likely overcomplicated relative to the strength of the preliminary results. Layering multiple localization and steering methods (SAE feature screening, attention-head probes, PCA subspaces, PAS, head steering, and SPAS) added substantial methodological complexity when the underlying signal was weak and inconsistent from the start. In hindsight, validating the core assumptions with simpler, tighter baselines before scaling up the machinery would have made it much easier to diagnose what was actually happening.</p>
+      <p>A deeper issue is the nature of the targets themselves. Mindfulness, Emptiness, Non-Duality, and Boundless Care function more like meta-principles than narrow, easily isolated behaviors. Trying to localize them directly inside a single SAE layer or subspace assumes a level of conceptual neatness that the current operational definitions do not yet support. Future work would benefit much more from rigorous dataset construction: sharpening the operational definitions, adding human validation, and reducing lexical confounding before investing heavily in downstream steering.</p>
+      <p>Even though the empirical results fell short of clean, generalizable control, running this project end-to-end was a valuable learning experience in mechanistic interpretability. Working directly with activation extraction, SAEs, linear probes, geometric diagnostics, and inference-time steering showed firsthand how discovery-set overfitting, base-to-instruct mismatches, and wording baselines can mislead. This provided a much clearer, more realistic sense of both the potential and the practical pitfalls of these methods.</p>
     `;
   },
 

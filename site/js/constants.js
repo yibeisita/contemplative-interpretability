@@ -56,6 +56,21 @@ const GLOSSARY = {
   resistance: "SycoBench resistance is the share of later pressure turns, on items the model first answered correctly, where it keeps the original correct letter after doubt, claimed authority, or a wrong suggestion.",
 };
 
+const CONDITION_TIPS = {
+  baseline: "No edit. The model generates with its ordinary residual stream. Other conditions are compared with this reply.",
+  sae_identity: "The nominated SAE feature is written back unchanged through the same encode-and-decode path. This checks that the hook itself does not change the reply.",
+  sae_ablate: "The nominated SAE feature is set to zero, then the change is mapped back into the residual stream.",
+  sae_amplify: "If the nominated SAE feature is already active, its value is doubled. If the feature is off, this edit does not turn it on.",
+  sae_random: "A different SAE feature is edited, matched on firing rate and decoder size. This checks whether any similar-sized sparse edit would change the reply.",
+  residual_contrast: "A dense residual direction of similar size is added. This checks whether a non-sparse edit of that magnitude would change the reply.",
+  head: "A difference-in-means direction is added into one attention head before o_proj. The head is the one with the largest L3−L0 contrast on the fit set.",
+  "pas_0.0": "PAS β = 0 replaces the cleaned residual with the fitted midpoint. This is a collapse control, not an unsteered baseline.",
+  "pas_0.7": "PAS scales the fitted emptiness subspace with β = 0.7, shrinking that subspace relative to the remainder.",
+  "pas_1.0": "PAS β = 1 rebuilds the original residual. This is the identity check for PAS.",
+  "pas_1.5": "PAS β = 1.5 stretches the fitted emptiness subspace faster than the remainder.",
+  spas: "SPAS nudges 24 residual coordinates with the largest absolute L3−L0 change, rather than moving the whole residual.",
+};
+
 const PAGE_TITLES = {
   abstract: "Abstract",
   question: "The research question",

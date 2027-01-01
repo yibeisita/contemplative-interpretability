@@ -3,7 +3,7 @@
 function lineChart(series, options = {}) {
   const width = 720;
   const height = 260;
-  const pad = { l: 42, r: 16, t: 16, b: 36 };
+  const pad = { l: 42, r: 16, t: 28, b: 36 };
   const xs = options.xs || series[0].values.map((_, i) => i);
   const ys = series.flatMap((s) => s.values);
   const minY = options.minY ?? Math.min(0, ...ys);
@@ -18,10 +18,12 @@ function lineChart(series, options = {}) {
     const dots = s.values.map((v, i) => {
       const shown = options.yFormat ? options.yFormat(v) : num(v, 3);
       const label = ticks[i] || xs[i];
+      const color = s.dash ? "#666" : "#111";
       return `<circle class="hit" tabindex="0" cx="${x(i)}" cy="${y(v)}" r="11" fill="transparent" data-tip="${s.name}, ${xName} ${label}: ${shown}" />
-        <circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="${s.dash ? "#fff" : "#111"}" stroke="#111" />`;
+        <circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="${s.dash ? "#fff" : color}" stroke="${color}" />`;
     }).join("");
-    return `<path class="draw" d="${d}" fill="none" stroke="#111" stroke-width="1.4" stroke-dasharray="${s.dash ? "4 4" : "800"}" />${dots}`;
+    const color = s.dash ? "#666" : "#111";
+    return `<path class="draw${s.dash ? " dash" : ""}" d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-dasharray="${s.dash ? "6 4" : "800"}" />${dots}`;
   }).join("");
 
   const xLabels = ticks.map((label, i) => `<text x="${x(i)}" y="${height - 12}" text-anchor="middle" font-size="11" fill="#8a8a8a">${label}</text>`).join("");
@@ -31,7 +33,13 @@ function lineChart(series, options = {}) {
       <line x1="${pad.l}" x2="${width - pad.r}" y1="${yy}" y2="${yy}" stroke="#eee" />`;
   }).join("");
 
-  const legend = series.map((s, i) => `<text x="${pad.l + i * 150}" y="12" font-size="11" fill="#111">${s.dash ? "– –" : "——"} ${s.name}</text>`).join("");
+  const legend = series.map((s, i) => {
+    const x0 = pad.l + i * 168;
+    const color = s.dash ? "#666" : "#111";
+    return `<line x1="${x0}" x2="${x0 + 28}" y1="12" y2="12" stroke="${color}" stroke-width="1.6" stroke-dasharray="${s.dash ? "6 4" : "none"}" />
+      <circle cx="${x0 + 14}" cy="12" r="3.2" fill="${s.dash ? "#fff" : color}" stroke="${color}" />
+      <text x="${x0 + 36}" y="16" font-size="11" fill="#111">${s.name}</text>`;
+  }).join("");
   return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${options.label || "chart"}">${yLabels}${paths}${xLabels}${legend}</svg>`;
 }
 

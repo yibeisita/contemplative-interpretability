@@ -36,6 +36,7 @@ function setTabs(node, items, current, onPick) {
     button.type = "button";
     button.textContent = item.label;
     button.className = item.id === current ? "active" : "";
+    if (item.tip) button.dataset.tip = item.tip;
     button.addEventListener("click", () => onPick(item.id));
     node.appendChild(button);
   });

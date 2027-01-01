@@ -79,7 +79,7 @@ function saeDiagram() {
     <polygon points="228,116 216,111 216,121" fill="#111" />
     <text x="197" y="104" text-anchor="middle" font-size="11" fill="#8a8a8a">encode</text>
     ${bars}
-    <text data-label="active-count" x="328" y="196" text-anchor="middle" font-size="12" fill="#111">few active features</text>
+    <text x="328" y="196" text-anchor="middle" font-size="12" fill="#111">few active features</text>
     <rect x="248" y="208" width="9" height="10" fill="#111" />
     <text x="262" y="217" font-size="11" fill="#8a8a8a">active</text>
     <rect x="304" y="208" width="9" height="10" fill="#ddd" />
@@ -89,7 +89,7 @@ function saeDiagram() {
     <text x="446" y="104" text-anchor="middle" font-size="11" fill="#8a8a8a">decode</text>
     <rect x="480" y="72" width="140" height="88" fill="none" stroke="#111" />
     <text x="550" y="110" text-anchor="middle" font-size="12" fill="#111">rebuilt activation</text>
-    <text data-label="rebuild" x="550" y="130" text-anchor="middle" font-size="11" fill="#8a8a8a">some error remains</text>
+    <text x="550" y="130" text-anchor="middle" font-size="11" fill="#8a8a8a">some error remains</text>
   </svg>`;
 }
 

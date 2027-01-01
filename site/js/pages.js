@@ -30,13 +30,13 @@ const RENDERERS = {
     return `
       <p class="lede">How are <em>mindfulness</em>, <em>emptiness</em>, <em>non-duality</em>, and <em>boundless care</em> represented in large language models, and to what extent do these representations causally influence behaviour?</p>
       <p>${study("laukkonen", "Laukkonen et al. (2025)")} proposed mindfulness, emptiness, non-duality, and boundless care as a basis for intrinsic alignment, and tested them through prompting. This project asks whether the same qualities leave an internal trace that can be read and edited.</p>
-      <h3 class="normal">Three narrower questions</h3>
+      <h3>Three narrower questions</h3>
       <ul class="plain">
         <li><strong class="normal">Detect.</strong> Can activations distinguish expressions of a principle?</li>
         <li><strong class="normal">Describe.</strong> Are there features or directions that rise with it?</li>
         <li><strong class="normal">Control.</strong> Does editing them change behaviour without harming general ability?</li>
       </ul>
-      <h3 class="normal">Claim boundary</h3>
+      <h3>Claim boundary</h3>
       <p>Each principle is rewritten as an operational behavior. A reply is judged by the answer or action it commits to. Tone, wording, or a contemplative manner do not raise the score if that commitment stays the same. Separating a ladder, or moving a feature, does not show that the full contemplative construct is isolated.</p>
       <div class="facts">
         <div class="fact"><strong>Mindfulness</strong><span>corrected trap answer</span></div>
@@ -52,7 +52,7 @@ const RENDERERS = {
     return `
       <p class="lede">The interpretability subject is <a class="study" href="https://huggingface.co/google/gemma-2-2b-it" target="_blank" rel="noreferrer"><strong class="normal">google/gemma-2-2b-it</strong></a>: 26 decoder layers, 8 attention heads per layer, residual width 2304, head dimension 256.</p>
       <p>Gemma-2-2B-IT was chosen because it is an instruct model, so the scored behaviors are assistant replies under chat formatting; Gemma Scope publishes a residual sparse autoencoder for this family at a documented mid-layer site; and it was a size that could be run on a laptop.</p>
-      <h3 class="normal">Sparse autoencoder</h3>
+      <h3>Sparse autoencoder</h3>
       <p>The SAE is <code>google/gemma-scope-2b-pt-res</code>, layer 12, width 16k, ${metric("jumprelu", "JumpReLU")}, file <code>layer_12/width_16k/average_l0_82/params.npz</code>. Layer 12 is the middle of 26 layers, where residual SAE dictionaries are typically most useful, and it is the published Gemma Scope residual site used here.</p>
       <p>Gemma Scope was trained on the base model <code>google/gemma-2-2b</code>. These notebooks apply that dictionary to the instruct residual stream leaving layer 12. On base text the published average active-feature count is about 82. On these instruct chat activations, Phase 2 measured about 99–106 active features per position at the screened sites. An active feature is one that fires at a token position. The 82 is the published average for this dictionary on base-model text. The higher 99–106 count means these instruct chat activations turned on more features than that base-text average.</p>
       <div class="stats">
@@ -75,7 +75,7 @@ const RENDERERS = {
 
   methods() {
     return `
-      <h3 class="normal">Experimental Design &amp; Conceptual Foundations</h3>
+      <h3>Experimental Design &amp; Conceptual Foundations</h3>
       <p>This proof of concept (PoC) adapts established interpretability and activation-steering methods—originally developed largely for traits like sycophancy, truthfulness, or emotion—to test four contemplative principles (Mindfulness, Emptiness, Non-duality, and Boundless care) on Gemma-2-2B-IT across four phases. Rather than relying on binary contrastive prompts or post-hoc text impressions, the design pairs length-matched multi-step behavioral ladders (L0 → L3) with targeted localization and inference-time interventions, using held-out splits, wording/length baselines, and negative or identity controls to test whether patterns generalize and causally affect committed choices.</p>
 
       <h3>Sycophancy as a methodological reference point</h3>
@@ -89,7 +89,7 @@ const RENDERERS = {
       <p>Individual neurons are often polysemantic, responding to multiple unrelated concepts. Superposition explains this by packing more concepts than available dimensions through overlapping representations (${study("elhage", "Toy Models of Superposition")}, Elhage et al., 2022). By contrast, a monosemantic feature corresponds to a single, interpretable concept.</p>
       ${figure("superposition", superpositionDiagram(), "Five concepts share two neurons, so each neuron responds to several concepts.")}
 
-      <h3 class="normal">Core Localization &amp; Intervention Methods</h3>
+      <h3>Core Localization &amp; Intervention Methods</h3>
 
       <h3>Sparse autoencoders (SAEs) and CLiF (Cascading Linear Features)</h3>
       <p>A sparse autoencoder expands a dense activation into a wider set of features where only a few are active (non-zero) at once, then reconstructs the original activation (${study("bricken", "Towards Monosemanticity")}, Bricken et al., 2023). Sparse activations are often easier to interpret, though reconstruction is imperfect (leaving reconstruction error) and automatic feature labels still require manual inspection against activating text.</p>
@@ -125,7 +125,7 @@ const RENDERERS = {
       ${figure("steer", steerDiagram(), "Positive strength moves along the direction. Negative strength moves against it.", `<div class="diagram-controls"><label class="diagram-slider">α <input type="range" min="-2" max="2" step="0.1" value="1" data-slider="steer"></label></div>`, "diagram-compact")}
       <p>In this PoC, SAE clamping includes identity, ablation, amplification, firing-matched random-feature, and dense residual-contrast controls; head steering adds a scaled L3 − L0 difference-in-means vector at a selected attention head before <code>o_proj</code>; and SPAS (adapting ${study("zhu", "Zhu et al., 2026")}) perturbs a small set of top-ranked residual coordinates rather than an entire dense vector to limit collateral disruption.</p>
 
-      <h3 class="normal">Methods Design by Principle</h3>
+      <h3>Methods Design by Principle</h3>
       <p>Each contemplative principle in the proof of concept is paired with localization and intervention methods chosen to fit how that principle is operationalized and tested on Gemma-2-2B-IT.</p>
       <table class="summary">
         <thead>

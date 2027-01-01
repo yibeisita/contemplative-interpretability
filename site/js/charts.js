@@ -60,7 +60,7 @@ function groupedBars(groups, options = {}) {
       const value = group.values[key.id];
       const x = origin + ki * (barW + 4);
       const h = Math.max(0, (height - pad.b) - y(value));
-      const fill = key.fill || (ki === 0 ? "#111" : ki === 1 ? "#666" : ki === 2 ? "#aaa" : "#ddd");
+      const fill = ki === 0 ? "#111" : ki === 1 ? "#666" : ki === 2 ? "#aaa" : "#ddd";
       const tip = `${group.label}, ${key.name || key.label}: ${pct(value)}`;
       if (value === 0) {
         return `<line x1="${x}" x2="${x + barW}" y1="${y(0)}" y2="${y(0)}" stroke="${fill}" stroke-width="2" />

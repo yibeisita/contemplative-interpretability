@@ -115,7 +115,7 @@ function fitLandingTitle() {
   let hi = Math.min(56, Math.max(28, window.innerWidth * 0.042));
   while (hi - lo > 0.4) {
     const mid = (lo + hi) / 2;
-    ctx.font = `400 ${mid}px Roboto, sans-serif`;
+    ctx.font = `300 ${mid}px Roboto, sans-serif`;
     if (ctx.measureText(line).width <= target) lo = mid;
     else hi = mid;
   }
@@ -123,12 +123,7 @@ function fitLandingTitle() {
 }
 
 function route() {
-  let hash = location.hash.replace(/^#\/?/, "");
-  if (hash === "benchmarks") {
-    state.phase = 4;
-    history.replaceState(null, "", "#/phases");
-    hash = "phases";
-  }
+  const hash = location.hash.replace(/^#\/?/, "");
   showPage(hash || "home");
 }
 

@@ -23,7 +23,7 @@ const PHASES = [
     name: "Localization",
     html: `
       <h3>Feature Localization &amp; Representation Mapping</h3>
-      <p>Phase 2 looks for where Gemma-2-2B-IT activations separate the Phase 1 ladders. Discovery seeds nominate sites. Held-out seeds check transfer.</p>
+      <p>Phase 2 looks for where Gemma-2-2B-IT activations separate the Phase 1 ladders. Discovery seeds nominate SAE features and attention heads. Held-out seeds check transfer.</p>
       <ul class="plain">
         <li>Teacher-force each saved reply and cache residual and attention-head activations. The shared prompt-end is the negative control.</li>
         <li>Split whole seed groups into discovery and held-out sets.</li>

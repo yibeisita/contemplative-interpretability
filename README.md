@@ -38,7 +38,7 @@ cp .env.example .env
 
 Fill `.env` with `HF_TOKEN` for the gated Gemma weights and `LLM_API_KEY` for the OpenAI teacher. Then run the notebooks in order. Phase 1 defaults to `TEACHER_BACKEND=api` and `gpt-6.2-sol`. A default Phase 1 Run All audits the saved trajectories and does not regenerate them; set `RUN_CONTRAST`, `WRITE_ARTIFACTS`, and `RUN_GENERATION` in that notebook for a later staged run. Phase 2 writes the Gemma SAE and localization exports. Phase 3 and Phase 4 need that Phase 2 export.
 
-An interactive multi-page report lives in `site/`. Rebuild its data with `python site/build_data.py`, then open `site/index.html`.
+An interactive multi-page report lives in `docs/`. Rebuild its data with `python docs/build_data.py`, then open `docs/index.html`. GitHub Pages can publish that folder from `main`.
 
 Default `.env` model settings:
 

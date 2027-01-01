@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile saved run outputs into site/data.js."""
+"""Compile saved run outputs into docs/data.js."""
 
 from __future__ import annotations
 

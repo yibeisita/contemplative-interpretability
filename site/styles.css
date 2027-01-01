@@ -1,3 +1,5 @@
+/* Fonts */
+
 @font-face {
   font-family: "Roboto";
   src: url("fonts/Roboto-Light.ttf") format("truetype");
@@ -37,6 +39,8 @@
   font-style: italic;
   font-display: swap;
 }
+
+/* Tokens and base */
 
 :root {
   --ink: #1c1c1c;
@@ -89,6 +93,8 @@ button {
   font: inherit;
   cursor: pointer;
 }
+
+/* Landing wash */
 
 .wash {
   position: fixed;
@@ -178,6 +184,8 @@ body.is-home .wash { opacity: 1; }
   }
 }
 
+/* Shell, rail, and views */
+
 .shell {
   position: relative;
   z-index: 1;
@@ -185,7 +193,7 @@ body.is-home .wash { opacity: 1; }
 }
 
 body:not(.is-home) .shell {
-  padding-left: 220px;
+  padding-left: 248px;
 }
 
 .rail {
@@ -193,7 +201,7 @@ body:not(.is-home) .shell {
   left: 0;
   top: 0;
   z-index: 2;
-  width: 220px;
+  width: 248px;
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -310,13 +318,12 @@ main { min-width: 0; }
 }
 
 #view-page {
-  padding: 8vh 6vw 96px calc(max(240px, 25vw) - 220px);
+  padding: 8vh 6vw 96px calc(max(268px, 25vw) - 248px);
   max-width: none;
 }
 
 @media (min-width: 861px) {
   #principle-tabs,
-  #bench-tabs,
   #result-tabs,
   #phase-strip {
     position: sticky;
@@ -326,6 +333,8 @@ main { min-width: 0; }
     padding: 12px 0;
   }
 }
+
+/* Page typography and copy */
 
 .page-head { margin-bottom: 36px; }
 
@@ -346,6 +355,16 @@ h2 {
 h3 {
   margin: 42px 0 12px;
   font-size: 18px;
+  font-weight: 300;
+}
+
+#page-body > h3:first-child {
+  margin-top: 0;
+}
+
+h4 {
+  margin: 22px 0 8px;
+  font-size: 16px;
   font-weight: 300;
 }
 
@@ -435,6 +454,90 @@ p { margin: 0 0 16px; }
   border-top: 1px solid var(--ink);
 }
 
+/* Diagrams and charts */
+
+.diagram {
+  margin: 20px 0 28px;
+}
+
+.diagram svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.diagram .is-drag,
+.diagram .feature,
+.diagram .concept,
+.diagram .neuron,
+.diagram .sample,
+.diagram .diff,
+.diagram .rung-point,
+.diagram .drag-line {
+  cursor: pointer;
+}
+
+.diagram .is-drag { cursor: grab; touch-action: none; }
+.diagram .is-drag:active { cursor: grabbing; }
+
+.diagram-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 12px 0 0;
+}
+
+.diagram-controls button {
+  color: var(--muted);
+}
+
+.diagram-controls button.active {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.diagram-slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.diagram-slider input[type="range"] {
+  appearance: none;
+  width: min(240px, 52vw);
+  height: 1px;
+  background: #111;
+}
+
+.diagram-slider input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #111;
+}
+
+.diagram-slider input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #111;
+}
+
+.diagram-readout {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.chart .hit { cursor: pointer; }
+
 .chart {
   width: 100%;
   min-height: 240px;
@@ -481,6 +584,8 @@ figcaption { margin-top: 10px; }
 
 .plain li { margin: 0 0 10px; }
 
+/* Metric tips, pager, and tables */
+
 .metric {
   display: inline;
   border-bottom: 1px dotted var(--ink);
@@ -511,7 +616,7 @@ figcaption { margin-top: 10px; }
 
 .pager {
   position: fixed;
-  left: max(240px, 25vw);
+  left: max(268px, 25vw);
   right: 6vw;
   bottom: 0;
   z-index: 5;
@@ -564,6 +669,8 @@ th { color: var(--muted); }
 body:not(.is-home) .home-mark { display: block; }
 
 body:not(.is-home) .rail { justify-content: flex-start; padding-top: 48px; }
+
+/* Small screens */
 
 @media (max-width: 860px) {
   body:not(.is-home) .shell { padding-left: 0; }

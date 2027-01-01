@@ -72,9 +72,9 @@ function showPage(page) {
       document.getElementById("page-body").innerHTML = RENDERERS[nextPage]();
       renderPager(nextPage);
       hydrate(nextPage);
-      document.title = `${meta.title} · Contemplative interpretability`;
+      document.title = `${meta.title} · (PoC) Contemplative Interpretability`;
     } else {
-      document.title = "Contemplative interpretability";
+      document.title = "(PoC) Contemplative Interpretability";
     }
     next.hidden = false;
     next.classList.remove("leaving");

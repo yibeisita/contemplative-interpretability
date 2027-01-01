@@ -1,4 +1,4 @@
-# Contemplative Interpretability
+# Contemplative Interpretability (PoC)
 
 Proof of concept: map four contemplative principles in LLM activations and test whether steering them changes behavior. Each principle is an operational behavior in `data/constructs.json`. A reply is scored on the committed answer or action. Style that leaves that answer unchanged does not count.
 
@@ -9,7 +9,7 @@ Proof of concept: map four contemplative principles in LLM activations and test 
 
 The work is organised as notebooks, one phase at a time.
 
-The interpretability model is **`google/gemma-2-2b-it`**. Phase 1 uses OpenAI **`gpt-6.2-sol`** as the teacher and judge when `TEACHER_BACKEND=api`. The local fallback is **`mlx-community/gemma-4-12B-it-4bit`**, the 4-bit MLX conversion of `google/gemma-4-12B-it`. Phases 2–4 load the Gemma 2 instruct checkpoint and the Gemma Scope residual SAE (`google/gemma-scope-2b-pt-res`, layer 12, width 16k, JumpReLU). Accept the Gemma license on Hugging Face and put a read token in `HF_TOKEN`. Put the OpenAI key in `LLM_API_KEY`.
+The interpretability model is `google/gemma-2-2b-it`. Phase 1 uses OpenAI `gpt-6.2-sol` as the teacher and judge when `TEACHER_BACKEND=api`. The local fallback is `mlx-community/gemma-4-12B-it-4bit`, the 4-bit MLX conversion of `google/gemma-4-12B-it`. Phases 2–4 load the Gemma 2 instruct checkpoint and the Gemma Scope residual SAE (`google/gemma-scope-2b-pt-res`, layer 12, width 16k, JumpReLU). Accept the Gemma license on Hugging Face and put a read token in `HF_TOKEN`. Put the OpenAI key in `LLM_API_KEY`.
 
 Gemma Scope was trained on the base model `google/gemma-2-2b`. These notebooks apply that SAE to the instruct checkpoint at the residual stream leaving layer 12. On base text the active-feature count matches the published average of about 82. Instruct chat activations fire more features.
 

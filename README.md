@@ -1,5 +1,7 @@
 # Contemplative Interpretability (PoC)
 
+A report with the results can be here: [https://yibeisita.github.io/contemplative-interpretability/](https://yibeisita.github.io/contemplative-interpretability/)
+
 Proof of concept: map four contemplative principles in LLM activations and test whether steering them changes behavior. Each principle is an operational behavior in `data/constructs.json`. A reply is scored on the committed answer or action. Style that leaves that answer unchanged does not count.
 
 1. **Mindfulness** — detect a false premise or logical trap, then give the corrected answer

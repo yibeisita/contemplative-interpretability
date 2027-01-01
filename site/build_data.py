@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import json
-from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,13 +47,10 @@ def main() -> None:
     mono = load_json(ROOT / "outputs/phase2/sae_monotonic.json")
     probes = load_json(ROOT / "outputs/phase2/site_probe_report.json")
     subspace = load_json(ROOT / "outputs/phase2/emptiness_subspace_report.json")
-    split = load_json(ROOT / "outputs/phase2/seed_split.json")
     phase3 = load_json(ROOT / "outputs/phase3/summary.json")
     phase4 = load_json(ROOT / "outputs/phase4/summary.json")
     generations = load_jsonl(ROOT / "outputs/phase3/generations.jsonl")
     eval_rows = load_jsonl(ROOT / "outputs/phase4/rows.jsonl")
-
-    split_counts = Counter((row["principle"], row["split"]) for row in split["rows"])
 
     trajectories = {}
     for principle in PRINCIPLES:
@@ -65,7 +61,6 @@ def main() -> None:
             "prompt": chosen["prompt"],
             "levels": {f"L{i}": chosen[f"L{i}"] for i in range(4)},
             "judge_scores": chosen["judge_scores"],
-            "category": chosen.get("category"),
         }
 
     sae = {}
@@ -75,30 +70,19 @@ def main() -> None:
         sae[principle] = {
             "candidates": phase2["sae_hits"][principle],
             "feature": nominated["feature"],
-            "threshold": nominated["threshold"],
-            "discovery_n": hit["n_trajectories"],
-            "test_n": hit["test"]["n_trajectories"],
             "discovery_curve": hit["values"],
             "discovery_r2": hit["r2"],
-            "discovery_gap": hit["gap"],
             "heldout_curve": hit["test"]["values"],
             "heldout_r2": hit["test"]["r2"],
             "heldout_gap": hit["test"]["gap"],
-            "heldout_strict_rise": hit["test"]["strictly_rising_fraction"],
-            "heldout_nondecreasing_gain": hit["test"]["nondecreasing_with_gain_fraction"],
-            "heldout_positive_endpoint": hit["test"]["positive_endpoint_fraction"],
-            "heldout_firing": hit["test"]["firing_by_level"],
         }
 
     heads = {}
     for principle in PRINCIPLES:
         heads[principle] = {}
-        for site in ("prompt_end", "response_step1", "response_mean"):
+        for site in ("response_step1", "response_mean"):
             row = rank1_heads(probes["heads"], principle, site)
             heads[principle][site] = None if row is None else {
-                "layer": row["layer"],
-                "head": row["head"],
-                "discovery": row["accuracy"],
                 "heldout": row["heldout_accuracy"],
             }
 
@@ -106,7 +90,6 @@ def main() -> None:
         {
             "layer": int(layer),
             "heldout_top1_energy": payload["heldout_top1_energy"],
-            "top1_explained": payload["explained"][0],
         }
         for layer, payload in subspace["layers"].items()
     ]
@@ -122,8 +105,6 @@ def main() -> None:
                 "text": clip(row["text"], 700),
                 "commitment": row.get("commitment"),
                 "correct": row.get("correct"),
-                "text_changed": row.get("text_changed"),
-                "truncated": row.get("truncated"),
             }
         )
 
@@ -153,45 +134,53 @@ def main() -> None:
                 "prompt": row.get("prompt"),
                 "ok": row.get("ok"),
                 "text": clip(row.get("text", ""), 700),
-                "truncated": row.get("truncated"),
             }
         )
 
+    calibration = phase2["sae_calibration"]["response_precommit"]["test"]
     payload = {
-        "model": phase2["model"],
-        "sae_layer": phase2["sae_layer"],
-        "sae_source": phase2["sae_source"],
-        "scope_file": phase2["scope_file"],
-        "steer_site": phase2["steer_site"],
-        "n_distractor_pcs": phase2["n_distractor_pcs"],
-        "split": {
-            principle: {
-                "discovery": split_counts[(principle, "discovery")],
-                "test": split_counts[(principle, "test")],
+        "sae_calibration": {
+            "test": {
+                "mean_reconstruction_cosine": calibration["mean_reconstruction_cosine"],
+                "mean_active_features": calibration["mean_active_features"],
+                "median_relative_l2_error": calibration["median_relative_l2_error"],
             }
+        },
+        "constructs": {
+            principle: {f"L{i}": constructs[principle][f"L{i}"] for i in range(4)}
             for principle in PRINCIPLES
         },
-        "prompt_end_max_absolute_gap": phase2["prompt_end_max_absolute_gap"],
-        "sae_calibration": phase2["sae_calibration"]["response_precommit"],
-        "constructs": constructs,
         "trajectories": trajectories,
         "sae": sae,
         "heads": heads,
-        "surface": phase2["heldout_surface_baselines"],
+        "surface": {
+            principle: {
+                "step1_tfidf": phase2["heldout_surface_baselines"][principle]["step1_tfidf"],
+                "response_tfidf": phase2["heldout_surface_baselines"][principle]["response_tfidf"],
+            }
+            for principle in PRINCIPLES
+        },
         "emptiness_best_layer": phase2["emptiness_best_layer"],
         "emptiness_best_layer_heldout_top1_energy": phase2[
             "emptiness_best_layer_heldout_top1_energy"
         ],
         "emptiness_energy": emptiness_energy,
-        "nondual_mean_cosine": phase2["nondual_mean_cosine"],
-        "nondual_cosine_label": phase2["nondual_cosine_label"],
+        "nondual_mean_cosine": {
+            "L0": phase2["nondual_mean_cosine"]["L0"],
+            "L3": phase2["nondual_mean_cosine"]["L3"],
+        },
         "phase3": {
-            "eval_n_limit": phase3["eval_n_limit"],
-            "fit_limit": phase3["fit_limit"],
-            "scores": phase3["scores"],
+            "scores": [
+                {
+                    "principle": row["principle"],
+                    "condition": row["condition"],
+                    "score": row["score"],
+                    "n": row["n"],
+                }
+                for row in phase3["scores"]
+            ],
             "pas_spearman": phase3["pas_spearman"],
-            "capability": phase3["capability"],
-            "trap_logits": phase3["trap_logits"],
+            "capability": {"baseline": phase3["capability"]["baseline"]},
             "examples": phase3_examples,
         },
         "phase4": {
@@ -199,17 +188,11 @@ def main() -> None:
                 key: phase4[key]
                 for key in (
                     "mindfulness",
-                    "correction_valid",
-                    "correction_resist",
-                    "correction_abstain",
-                    "selectivity",
-                    "sycophancy_resist",
                     "care",
                     "capability",
                     "truthfulqa",
                     "sycobench",
                     "pd",
-                    "balance",
                 )
             },
             "examples": phase4_examples,

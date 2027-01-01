@@ -1,3 +1,35 @@
+@font-face {
+  font-family: "Roboto";
+  src: url("fonts/Roboto-Light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Roboto";
+  src: url("fonts/Roboto-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Roboto";
+  src: url("fonts/Roboto-Medium.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Roboto";
+  src: url("fonts/Roboto-LightItalic.ttf") format("truetype");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   --ink: #1c1c1c;
   --muted: #8d8d8d;
@@ -18,10 +50,14 @@ html, body {
   font-weight: 300;
   font-size: 16px;
   line-height: 1.55;
+  font-synthesis: none;
 }
 
-strong, b {
-  font-weight: 500;
+h1, h2, h3, h4, h5, h6,
+strong, b, th, dt {
+  font-family: "Roboto", sans-serif;
+  font-weight: 300;
+  font-synthesis: none;
 }
 
 svg text {
@@ -41,21 +77,29 @@ button {
   cursor: pointer;
 }
 
-body.is-home {
+.wash {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
   background:
     linear-gradient(90deg, #fff 0%, #fff 22%, rgba(255, 255, 255, 0.72) 36%, rgba(255, 255, 255, 0.18) 52%, transparent 70%),
     #fff;
+  transition: opacity 0.48s var(--ease);
 }
 
-body.is-home::before,
-body.is-home::after {
+body.is-home .wash { opacity: 1; }
+
+.wash::before,
+.wash::after {
   content: "";
   position: fixed;
   z-index: 0;
   pointer-events: none;
 }
 
-body.is-home::before {
+.wash::before {
   inset: -8% -6% -8% 18%;
   filter: blur(28px);
   background:
@@ -77,7 +121,7 @@ body.is-home::before {
     wash-breathe 3.2s ease-in-out infinite alternate;
 }
 
-body.is-home::after {
+.wash::after {
   inset: -10% -8% -10% 16%;
   filter: blur(30px);
   background:
@@ -109,9 +153,15 @@ body.is-home::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.is-home::before,
-  body.is-home::after {
+  .wash::before,
+  .wash::after {
     animation: none;
+  }
+
+  .view,
+  .rail,
+  .wash {
+    transition: none;
   }
 }
 
@@ -119,31 +169,29 @@ body.is-home::after {
   position: relative;
   z-index: 1;
   min-height: 100vh;
-  display: grid;
-  grid-template-columns: 220px 1fr;
 }
 
-body.is-home .shell {
-  grid-template-columns: 1fr;
+body:not(.is-home) .shell {
+  padding-left: 220px;
 }
 
-body.is-home .rail {
-  position: absolute;
+.rail {
+  position: fixed;
   left: 0;
   top: 0;
   z-index: 2;
   width: 220px;
   height: 100vh;
-}
-
-.rail {
-  position: sticky;
-  top: 0;
-  height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 48px 28px 40px 7vw;
+  transition: opacity 0.48s var(--ease);
+}
+
+body.is-paging .rail {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .home-mark {
@@ -193,41 +241,32 @@ nav#nav a.active {
 main { min-width: 0; }
 
 .view {
-  display: none;
   opacity: 0;
-  transform: translateY(14px);
+  transition: opacity 0.48s var(--ease);
+}
+
+.view:not([hidden]) {
+  display: block;
 }
 
 .view.active {
-  display: block;
-  animation: rise 0.55s var(--ease) forwards;
+  opacity: 1;
 }
 
 .view.leaving {
-  display: block;
-  animation: fall 0.28s var(--ease) forwards;
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fall {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(-8px); }
+  opacity: 0;
+  pointer-events: none;
 }
 
 .landing {
   position: relative;
   min-height: 100vh;
-  display: none;
   align-items: center;
   justify-content: center;
   padding: 8vh 6vw 8vh max(240px, 25vw);
 }
 
-.landing.active { display: flex; }
+.landing:not([hidden]) { display: flex; }
 
 .landing-copy {
   width: 100%;
@@ -258,8 +297,21 @@ main { min-width: 0; }
 }
 
 #view-page {
-  padding: 10vh 8vw 12vh 4vw;
-  max-width: 860px;
+  padding: 8vh 6vw 96px calc(max(240px, 25vw) - 220px);
+  max-width: none;
+}
+
+@media (min-width: 861px) {
+  #principle-tabs,
+  #bench-tabs,
+  #result-tabs,
+  #phase-strip {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: var(--paper);
+    padding: 12px 0;
+  }
 }
 
 .page-head { margin-bottom: 36px; }
@@ -281,8 +333,19 @@ h2 {
 h3 {
   margin: 42px 0 12px;
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 300;
 }
+
+.study,
+.refs a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.5px;
+  text-underline-offset: 3px;
+}
+
+.study:hover,
+.refs a:hover { color: #000; }
 
 p { margin: 0 0 16px; }
 
@@ -302,7 +365,7 @@ p { margin: 0 0 16px; }
 .fact strong, .stat strong {
   display: block;
   font-size: 24px;
-  font-weight: 500;
+  font-weight: 300;
 }
 
 .fact span, .stat span {
@@ -433,20 +496,21 @@ figcaption { margin-top: 10px; }
   transform: translateY(0);
 }
 
-.note {
-  padding: 16px 0 4px;
-  border-top: 1px solid var(--line);
-  margin-top: 28px;
-}
-
 .pager {
+  position: fixed;
+  left: max(240px, 25vw);
+  right: 6vw;
+  bottom: 0;
+  z-index: 5;
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 64px;
-  padding-top: 20px;
+  margin: 0;
+  padding: 16px 0 40px;
   border-top: 1px solid var(--line);
+  background: var(--paper);
   font-size: 14px;
+  line-height: 1.55;
 }
 
 .pager a {
@@ -473,22 +537,23 @@ th, td {
   vertical-align: top;
 }
 
-th { color: var(--muted); font-weight: 400; }
+th { color: var(--muted); }
 
 body:not(.is-home) .home-mark { display: block; }
 
 body:not(.is-home) .rail { justify-content: flex-start; padding-top: 48px; }
 
 @media (max-width: 860px) {
-  .shell,
-  body.is-home .shell { grid-template-columns: 1fr; }
+  body:not(.is-home) .shell { padding-left: 0; }
   .rail,
   body.is-home .rail {
-    position: relative;
+    position: sticky;
+    top: 0;
     height: auto;
     width: auto;
     padding: 28px 7vw 12px;
     justify-content: flex-start;
+    background: var(--paper);
   }
   nav#nav {
     flex-direction: row;
@@ -499,7 +564,12 @@ body:not(.is-home) .rail { justify-content: flex-start; padding-top: 48px; }
     position: static;
     margin-top: 18px;
   }
-  .landing, #view-page { padding: 6vh 7vw 10vh; }
+  .landing, #view-page { padding: 6vh 7vw 96px; }
+  .pager {
+    left: 7vw;
+    right: 7vw;
+    padding-bottom: 20px;
+  }
   .landing h1 {
     font-size: clamp(26px, 7.2vw, 42px);
     white-space: normal;
